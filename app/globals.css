@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-black: #0a0a0a;
+    --brand-white: #fafafa;
+    --brand-neon: #00ff94;
+    --brand-coral: #ff3b5c;
+    --font-clash: var(--font-space);
+  }
+
+  * {
+    @apply border-gray-200;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-brand-white text-brand-black font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-space font-semibold tracking-tight;
+  }
+
+  h1 {
+    @apply text-5xl md:text-6xl lg:text-7xl;
+  }
+
+  h2 {
+    @apply text-4xl md:text-5xl;
+  }
+
+  h3 {
+    @apply text-3xl md:text-4xl;
+  }
+
+  button {
+    @apply transition-all duration-200 ease-out;
+  }
+}
+
+@layer components {
+  .gradient-mesh {
+    background:
+      radial-gradient(at 20% 30%, rgba(0, 255, 148, 0.05) 0px, transparent 50%),
+      radial-gradient(at 80% 70%, rgba(255, 59, 92, 0.05) 0px, transparent 50%);
+  }
+
+  .hover-neon {
+    @apply hover:shadow-neon transition-shadow duration-300;
+  }
+
+  .glass {
+    @apply bg-white/80 backdrop-blur-lg border border-gray-200/50;
+  }
+
+  .card-modern {
+    @apply bg-white rounded-2xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-lg transition-all duration-300;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-black to-gray-600 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-neon {
+    @apply bg-gradient-to-r from-brand-neon to-success bg-clip-text text-transparent;
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-brand-neon focus:ring-offset-2;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
