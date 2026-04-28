@@ -44,7 +44,7 @@ export default async function FavoritesPage() {
         <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-12 text-center">
           <Heart className="w-10 h-10 mx-auto text-gray-300 mb-4" />
           <p className="font-space text-gray-600 mb-6">
-            You haven't hearted anything yet. Start browsing and save the listings that catch your eye.
+          You haven&apos;t hearted anything yet. Start browsing and save the listings that catch your eye.
           </p>
           <Link href="/listings">
             <Button variant="primary">Browse listings</Button>
