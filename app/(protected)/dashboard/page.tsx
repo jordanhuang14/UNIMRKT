@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export default function DashboardPage() {
@@ -17,6 +18,12 @@ export default function DashboardPage() {
         </Link>
         <Link href="/messages">
           <Button variant="outline">Messages</Button>
+        </Link>
+        <Link href="/favorites">
+          <Button variant="outline" className="inline-flex items-center gap-2">
+            <Heart className="w-4 h-4" />
+            Favorites
+          </Button>
         </Link>
       </div>
     </div>

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Bookmark } from "lucide-react";
+import { Heart } from "lucide-react";
 import type { Listing } from "@/types/listing";
 import { formatPrice } from "@/lib/utils/formatting";
 
 interface ListingCardProps {
   listing: Listing;
-  isSaved?: boolean;
-  onBookmarkClick?: (e: React.MouseEvent) => void;
+  isHearted?: boolean;
+  heartCount?: number;
+  canHeart?: boolean;
+  onHeartClick?: () => void;
 }
 
 function formatPriceForDisplay(price: number): { dollars: string; cents: string } {
@@ -19,7 +21,13 @@ function formatPriceForDisplay(price: number): { dollars: string; cents: string 
   return { dollars: match[1] ?? String(price), cents: match[2] ?? "" };
 }
 
-export function ListingCard({ listing, isSaved, onBookmarkClick }: ListingCardProps) {
+export function ListingCard({
+  listing,
+  isHearted = false,
+  heartCount = 0,
+  canHeart = true,
+  onHeartClick,
+}: ListingCardProps) {
   const imageUrl = listing.images?.[0];
   const { dollars, cents } = formatPriceForDisplay(listing.price);
   const isNew = listing.condition?.toLowerCase() === "new";
@@ -29,23 +37,39 @@ export function ListingCard({ listing, isSaved, onBookmarkClick }: ListingCardPr
     <Link href={`/listings/${listing.id}`}>
       <article className="group cursor-pointer">
         <div className="aspect-[3/4] relative bg-gray-100 rounded-sm overflow-hidden mb-3">
-          {onBookmarkClick && (
-            <button
-              type="button"
-              aria-label={isSaved ? "Unsave listing" : "Save listing"}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onBookmarkClick(e);
-              }}
-              className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-white/90 hover:bg-white shadow-md transition"
-            >
-              <Bookmark
-                className={`w-5 h-5 ${isSaved ? "fill-brand-neon text-brand-neon" : "text-gray-500"}`}
-                strokeWidth={2}
-              />
-            </button>
-          )}
+          <div className="absolute top-2 right-2 z-10 flex flex-col items-center gap-0.5">
+            {canHeart ? (
+              <button
+                type="button"
+                aria-label={isHearted ? "Unlike listing" : "Like listing"}
+                aria-pressed={isHearted}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onHeartClick?.();
+                }}
+                className="p-2 rounded-full bg-white/95 hover:bg-white shadow-md transition active:scale-95"
+              >
+                <Heart
+                  className={`w-5 h-5 transition ${
+                    isHearted ? "fill-rose-500 text-rose-500" : "text-gray-600"
+                  }`}
+                  strokeWidth={2}
+                />
+              </button>
+            ) : (
+              <div
+                aria-label="Hearts on this listing"
+                className="p-2 rounded-full bg-white/95 shadow-md"
+                title="This is your listing"
+              >
+                <Heart className="w-5 h-5 fill-rose-500 text-rose-500" strokeWidth={2} />
+              </div>
+            )}
+            <span className="min-w-[1.5rem] text-center rounded-full bg-white/95 shadow-md px-1.5 py-0.5 text-[11px] font-space font-semibold text-gray-800 tabular-nums">
+              {heartCount}
+            </span>
+          </div>
           {imageUrl ? (
             <Image
               src={imageUrl}

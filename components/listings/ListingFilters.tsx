@@ -13,13 +13,8 @@ interface ListingFiltersProps {
 
 export function ListingFilters({ filters, onChange }: ListingFiltersProps) {
   return (
-    <aside className="w-64 shrink-0 space-y-4 p-4 bg-white rounded-xl border border-gray-200">
+    <aside className="w-64 shrink-0 space-y-4 p-4 bg-white rounded-xl border border-gray-200 self-start">
       <h3 className="font-semibold">Filters</h3>
-      <Input
-        placeholder="Search..."
-        value={filters.search ?? ""}
-        onChange={(e) => onChange({ ...filters, search: e.target.value || undefined })}
-      />
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
         <select

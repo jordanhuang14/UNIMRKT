@@ -35,7 +35,10 @@ export async function GET(request: Request) {
 
   const conversations: Array<{ otherUserId: string; lastMessage: string; lastAt: string }> = [];
   const seen = new Set<string>();
-  const merge = (arr: typeof sent, otherKey: "receiver_id" | "sender_id") => {
+  const merge = (
+    arr: Array<Record<string, string | null>> | null,
+    otherKey: "receiver_id" | "sender_id"
+  ) => {
     if (!arr) return;
     for (const row of arr) {
       const id = row[otherKey] as string;

@@ -5,9 +5,12 @@ import { formatPrice, formatRelativeTime } from "@/lib/utils/formatting";
 import { ImageGallery } from "./ImageGallery";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { Bookmark, Star, ChevronRight } from "lucide-react";
+import { Heart, Star, ChevronRight } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useSavedListings } from "@/lib/hooks/useSavedListings";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 export interface ListingDetailSeller {
   id: string;
@@ -20,13 +23,31 @@ interface ListingDetailProps {
   listing: Listing;
   isOwner?: boolean;
   seller?: ListingDetailSeller | null;
-  savedCount?: number;
+  heartCount?: number;
 }
 
-export function ListingDetail({ listing, isOwner, seller, savedCount = 0 }: ListingDetailProps) {
+export function ListingDetail({ listing, isOwner, seller, heartCount = 0 }: ListingDetailProps) {
   const { user } = useAuth();
-  const { isSaved, toggle } = useSavedListings(user?.id);
+  const router = useRouter();
+  const { isSaved, add, remove } = useSavedListings(user?.id);
+  const [localCount, setLocalCount] = useState(heartCount);
+  const hearted = isSaved(listing.id);
   const listedAgo = formatRelativeTime(listing.created_at);
+
+  const handleHeart = async () => {
+    if (!user) {
+      router.push(`/login?redirectTo=/listings/${listing.id}`);
+      return;
+    }
+    if (isOwner) return;
+    const wasHearted = hearted;
+    setLocalCount((c) => Math.max(0, c + (wasHearted ? -1 : 1)));
+    const ok = wasHearted ? await remove(listing.id) : await add(listing.id);
+    if (!ok) {
+      setLocalCount((c) => Math.max(0, c + (wasHearted ? 1 : -1)));
+      toast.error("Couldn't update favorite. Try again.");
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -45,28 +66,34 @@ export function ListingDetail({ listing, isOwner, seller, savedCount = 0 }: List
             <span className="truncate text-gray-400">{listing.title}</span>
           </nav>
 
-          {savedCount > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-50 text-sky-700 text-sm font-medium mb-3 w-fit">
-              <Bookmark className="w-4 h-4 fill-sky-600 text-sky-600" strokeWidth={2} />
+          {localCount > 0 && (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-rose-50 text-rose-700 text-sm font-medium mb-3 w-fit">
+              <Heart className="w-4 h-4 fill-rose-500 text-rose-500" strokeWidth={2} />
               <span>
-                {savedCount === 1 ? "1 person saved this" : `${savedCount} people saved this`}
+                {localCount === 1 ? "1 person liked this" : `${localCount} people liked this`}
               </span>
             </div>
           )}
 
           <div className="flex items-start justify-between gap-4">
             <h1 className="font-space text-2xl font-bold text-brand-black">{listing.title}</h1>
-            {user && !isOwner && (
+            {!isOwner && (
               <button
                 type="button"
-                onClick={() => toggle(listing.id)}
-                aria-label={isSaved(listing.id) ? "Unsave listing" : "Save listing"}
-                className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition shrink-0"
+                onClick={handleHeart}
+                aria-label={hearted ? "Unlike listing" : "Like listing"}
+                aria-pressed={hearted}
+                className="flex flex-col items-center gap-0.5 p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition shrink-0"
               >
-                <Bookmark
-                  className={`w-6 h-6 ${isSaved(listing.id) ? "fill-brand-neon text-brand-neon" : "text-gray-500"}`}
+                <Heart
+                  className={`w-6 h-6 transition ${
+                    hearted ? "fill-rose-500 text-rose-500" : "text-gray-500"
+                  }`}
                   strokeWidth={2}
                 />
+                <span className="text-[11px] font-space font-semibold text-gray-700 tabular-nums min-w-[1.25rem] text-center">
+                  {localCount}
+                </span>
               </button>
             )}
           </div>
@@ -95,10 +122,14 @@ export function ListingDetail({ listing, isOwner, seller, savedCount = 0 }: List
                 </Link>
                 <button
                   type="button"
-                  onClick={() => toggle(listing.id)}
-                  className="w-full py-2.5 px-4 rounded-lg border-2 border-gray-900 font-space font-medium text-gray-900 hover:bg-gray-100 transition"
+                  onClick={handleHeart}
+                  className="w-full py-2.5 px-4 rounded-lg border-2 border-gray-900 font-space font-medium text-gray-900 hover:bg-gray-100 transition inline-flex items-center justify-center gap-2"
                 >
-                  {isSaved(listing.id) ? "Saved" : "Add to saved"}
+                  <Heart
+                    className={`w-4 h-4 ${hearted ? "fill-rose-500 text-rose-500" : ""}`}
+                    strokeWidth={2}
+                  />
+                  {hearted ? "Favorited" : "Add to favorites"}
                 </button>
               </div>
             </div>

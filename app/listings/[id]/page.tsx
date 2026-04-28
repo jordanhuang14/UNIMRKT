@@ -22,9 +22,18 @@ export default async function ListingPage({ params }: PageProps) {
   const { data: { user } } = await supabase.auth.getUser();
   const isOwner = user?.id === listing.seller_id;
 
+  const { data: heartData } = await supabase.rpc("get_listing_heart_count", {
+    listing_id_in: id,
+  });
+  const heartCount = typeof heartData === "number" ? heartData : Number(heartData) || 0;
+
   return (
     <div className="p-6">
-      <ListingDetail listing={listing} isOwner={!!isOwner} />
+      <ListingDetail
+        listing={listing}
+        isOwner={!!isOwner}
+        heartCount={heartCount}
+      />
       {!isOwner && user && (
         <div className="mt-6">
           <Link href={`/messages?listing=${id}`}>

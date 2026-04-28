@@ -4,14 +4,14 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/Logo";
-import { Menu, Search, PlusCircle, LogOut, ChevronDown } from "lucide-react";
+import { Menu, PlusCircle, LogOut, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { MobileNav } from "./MobileNav";
+import { ListingSearchBox } from "@/components/listings/ListingSearchBox";
 import Link from "next/link";
 
 export function Header() {
   const { user, loading, signOut } = useAuth();
-  const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -46,17 +46,8 @@ export function Header() {
         <div className="flex items-center justify-between h-16 gap-4">
           <Logo size="md" variant="dark" />
 
-          <div className="hidden md:flex max-w-md mx-4 shrink-0">
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60 pointer-events-none" />
-              <input
-                type="search"
-                placeholder="Search listings..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-white/10 text-white placeholder:text-white/60 border border-white/20 font-space font-medium focus:ring-2 focus:ring-white/40 focus:ring-offset-0 focus:outline-none focus:border-white/40 transition-all"
-              />
-            </div>
+          <div className="hidden md:flex w-full max-w-md mx-4 shrink-0">
+            <ListingSearchBox variant="dark" />
           </div>
 
           <div className="hidden md:block flex-1" aria-hidden />
