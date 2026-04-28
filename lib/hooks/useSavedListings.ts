@@ -15,21 +15,26 @@ export function useSavedListings(userId: string | undefined) {
     let cancelled = false;
     setLoading(true);
     const client = createClient();
-    client
-      .from("favorites")
-      .select("listing_id")
-      .eq("user_id", userId)
-      .then(({ data, error }) => {
+
+    (async () => {
+      try {
+        const { data, error } = await client
+          .from("favorites")
+          .select("listing_id")
+          .eq("user_id", userId);
         if (cancelled) return;
         if (error) {
           setSavedIds(new Set());
           return;
         }
         setSavedIds(new Set((data ?? []).map((r) => r.listing_id)));
-      })
-      .finally(() => {
+      } catch {
+        if (!cancelled) setSavedIds(new Set());
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
+
     return () => {
       cancelled = true;
     };
@@ -40,7 +45,11 @@ export function useSavedListings(userId: string | undefined) {
     const client = createClient();
     const { error } = await client.from("favorites").insert({ user_id: userId, listing_id: listingId });
     if (error) return false;
-    setSavedIds((prev) => new Set([...prev, listingId]));
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      next.add(listingId);
+      return next;
+    });
     return true;
   }, [userId]);
 

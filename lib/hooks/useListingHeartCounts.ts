@@ -16,9 +16,12 @@ export function useListingHeartCounts(listingIds: string[]) {
     let cancelled = false;
     setLoading(true);
     const client = createClient();
-    client
-      .rpc("get_listing_heart_counts", { listing_ids: listingIds })
-      .then(({ data, error }) => {
+
+    (async () => {
+      try {
+        const { data, error } = await client.rpc("get_listing_heart_counts", {
+          listing_ids: listingIds,
+        });
         if (cancelled) return;
         const tally: Record<string, number> = {};
         for (const id of listingIds) tally[id] = 0;
@@ -28,13 +31,13 @@ export function useListingHeartCounts(listingIds: string[]) {
           }
         }
         setCounts(tally);
-      })
-      .then(undefined, () => {
+      } catch {
         if (!cancelled) setCounts({});
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
+
     return () => {
       cancelled = true;
     };

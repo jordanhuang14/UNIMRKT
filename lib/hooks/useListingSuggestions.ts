@@ -22,29 +22,29 @@ export function useListingSuggestions(query: string, limit = 6) {
     const client = createClient();
     const escaped = debounced.replace(/[%_]/g, (c) => `\\${c}`);
 
-    client
-      .from("listings")
-      .select("*")
-      .eq("status", "available")
-      .or(
-        `title.ilike.%${escaped}%,description.ilike.%${escaped}%,category.ilike.%${escaped}%`
-      )
-      .order("created_at", { ascending: false })
-      .limit(limit)
-      .then(({ data, error }) => {
+    (async () => {
+      try {
+        const { data, error } = await client
+          .from("listings")
+          .select("*")
+          .eq("status", "available")
+          .or(
+            `title.ilike.%${escaped}%,description.ilike.%${escaped}%,category.ilike.%${escaped}%`
+          )
+          .order("created_at", { ascending: false })
+          .limit(limit);
         if (cancelled) return;
         if (error) {
           setResults([]);
         } else {
           setResults((data as Listing[]) ?? []);
         }
-      })
-      .then(undefined, () => {
+      } catch {
         if (!cancelled) setResults([]);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       cancelled = true;
