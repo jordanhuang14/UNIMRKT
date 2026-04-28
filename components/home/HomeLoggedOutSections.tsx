@@ -137,7 +137,7 @@ export function HomeLoggedOutSections() {
 
           <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] p-8 md:p-12 space-y-6">
             <p className="font-space text-base md:text-lg text-white/70 leading-relaxed text-center max-w-3xl mx-auto">
-              At Unimrkt, our mission is to make buying and selling simple, safe, and accessible for every student. We built this platform because students deserve a space of their own — somewhere to find great deals on the things they actually need, and a reliable way to pass along the things they don't.
+              At Unimrkt, our mission is to make buying and selling simple, safe, and accessible for every student. We built this platform because students deserve a space of their own — somewhere to find great deals on the things they actually need, and a reliable way to pass along the things they don&apos;t.
             </p>
             <p className="font-space text-base md:text-lg text-white/60 leading-relaxed text-center max-w-3xl mx-auto">
               From textbooks to furniture, clothing to electronics, Unimrkt connects your campus community in one trusted marketplace — <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-300 to-rose-300 font-semibold">designed by students, for students.</span>
