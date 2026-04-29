@@ -5,17 +5,18 @@ import { forwardRef, type InputHTMLAttributes } from "react";
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  hideRequiredStar?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className = "", id, ...props }, ref) => {
+  ({ label, error, className = "", id, hideRequiredStar = false, ...props }, ref) => {
     const inputId = id ?? label?.toLowerCase().replace(/\s/g, "-");
     return (
       <div className="w-full">
         {label && (
           <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1">
             {label}
-            {props.required && <span className="text-error ml-1">*</span>}
+            {props.required && !hideRequiredStar && <span className="text-error ml-1">*</span>}
           </label>
         )}
         <input
